@@ -24,6 +24,16 @@ const BLANK_ISSUE = {
   assignedTo: ''
 };
 
+function friendlyError(err) {
+  if (err?.status === 0) {
+    return 'Unable to reach the server. Check your connection and try again.';
+  }
+  if (err?.status === 400) {
+    return err.message || 'Please check the highlighted details.';
+  }
+  return err?.message || 'Something went wrong. Please try again.';
+}
+
 function readStoredSession() {
   try {
     const raw = sessionStorage.getItem('bugtrack');
@@ -110,9 +120,21 @@ function AuthView({ onLogin, initialMessage = '' }) {
   );
 }
 
-function IssueModal({ form, users, currentUserId, busy, error, onChange, onClose, onSave }) {
+function IssueModal({
+  form,
+  users,
+  currentUserId,
+  busy,
+  error,
+  fieldErrors = {},
+  onChange,
+  onClose,
+  onSave
+}) {
   const isEdit = Boolean(form._id);
   const canReassign = !isEdit || form.reportedBy?._id === currentUserId;
+  const titleLength = form.title.length;
+  const descriptionLength = form.description.length;
 
   return (
     <div className="overlay">
@@ -124,9 +146,16 @@ function IssueModal({ form, users, currentUserId, busy, error, onChange, onClose
             <input
               required
               maxLength={120}
+              aria-invalid={Boolean(fieldErrors.title)}
               value={form.title}
               onChange={(e) => onChange({ ...form, title: e.target.value })}
             />
+            <small className={titleLength > 120 ? 'error' : undefined}>
+              {titleLength}/120
+            </small>
+            {fieldErrors.title && (
+              <small className="error">{fieldErrors.title}</small>
+            )}
           </label>
           <label>
             Description
@@ -134,9 +163,16 @@ function IssueModal({ form, users, currentUserId, busy, error, onChange, onClose
               required
               maxLength={4000}
               rows={5}
+              aria-invalid={Boolean(fieldErrors.description)}
               value={form.description}
               onChange={(e) => onChange({ ...form, description: e.target.value })}
             />
+            <small className={descriptionLength > 4000 ? 'error' : undefined}>
+              {descriptionLength}/4000
+            </small>
+            {fieldErrors.description && (
+              <small className="error">{fieldErrors.description}</small>
+            )}
           </label>
           <div className="pair">
             {[
@@ -204,6 +240,7 @@ function Workspace({ session, onLogout }) {
   const [form, setForm] = useState(null);
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -274,6 +311,7 @@ function Workspace({ session, onLogout }) {
 
   function openEditor(issue = null) {
     setFormError('');
+    setFieldErrors({});
     setNotice('');
     setForm(
       issue
@@ -298,13 +336,24 @@ function Workspace({ session, onLogout }) {
     const title = form.title.trim();
     const description = form.description.trim();
 
-    if (!title || !description) {
-      setFormError('Title and description cannot be empty.');
+    const nextFieldErrors = {};
+    if (!title) nextFieldErrors.title = 'Title is required.';
+    else if (title.length > 120)
+      nextFieldErrors.title = 'Title is too long (max 120 characters).';
+    if (!description) nextFieldErrors.description = 'Description is required.';
+    else if (description.length > 4000)
+      nextFieldErrors.description =
+        'Description is too long (max 4000 characters).';
+
+    if (Object.keys(nextFieldErrors).length) {
+      setFieldErrors(nextFieldErrors);
+      setFormError(Object.values(nextFieldErrors)[0]);
       return;
     }
 
     setBusy(true);
     setFormError('');
+    setFieldErrors({});
     try {
       const payload = {
         title,
@@ -324,7 +373,7 @@ function Workspace({ session, onLogout }) {
       setNotice('Issue saved');
       await loadAll();
     } catch (err) {
-      setFormError(err.message);
+      setFormError(friendlyError(err));
     } finally {
       setBusy(false);
     }
@@ -441,9 +490,12 @@ function Workspace({ session, onLogout }) {
               <Search size={18} />
               <input
                 aria-label="Search issues"
-                placeholder="Search by title…"
+                placeholder="Search title and description…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setSearch('');
+                }}
               />
             </div>
             <select
@@ -470,6 +522,25 @@ function Workspace({ session, onLogout }) {
                 </option>
               ))}
             </select>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  setSearch('');
+                  setDebouncedSearch('');
+                  setStatus('');
+                  setPriority('');
+                }}
+              >
+                Clear
+              </button>
+            )}
+            {!loading && (
+              <small>
+                {issues.length} {issues.length === 1 ? 'issue' : 'issues'}
+              </small>
+            )}
           </div>
 
           <div className="tablewrap">
@@ -560,10 +631,12 @@ function Workspace({ session, onLogout }) {
           currentUserId={session.user.id}
           busy={busy}
           error={formError}
+          fieldErrors={fieldErrors}
           onChange={setForm}
           onClose={() => {
             setForm(null);
             setFormError('');
+            setFieldErrors({});
           }}
           onSave={handleSave}
         />
