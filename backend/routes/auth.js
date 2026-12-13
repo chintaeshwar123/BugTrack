@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { wrap, fail } from '../middleware/auth.js';
@@ -48,11 +47,10 @@ router.post(
       throw fail(409, 'Email already registered');
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
       name: cleanName,
       email: cleanEmail,
-      password: passwordHash
+      password
     });
 
     res.status(201).json(createSession(user));
@@ -75,7 +73,7 @@ router.post(
     }
 
     const user = await User.findOne({ email: cleanEmail }).select('+password');
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    if (!user || !(await user.comparePassword(password))) {
       throw fail(401, 'Invalid email or password');
     }
 

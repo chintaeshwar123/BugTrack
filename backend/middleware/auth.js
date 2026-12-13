@@ -37,7 +37,14 @@ export const auth = wrap(async (req, res, next) => {
     throw fail(401, 'Invalid authentication token');
   }
 
-  req.user = await User.findById(userId);
+  let user;
+  try {
+    user = await User.findById(userId);
+  } catch {
+    throw fail(503, 'Authentication service unavailable');
+  }
+
+  req.user = user;
   if (!req.user) {
     throw fail(401, 'Account not found');
   }
