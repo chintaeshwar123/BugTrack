@@ -155,6 +155,17 @@ evidence, refer to [CODE0.md](CODE0.md).
 - **Open registration & no admin roles**: Anyone can register; there is no role hierarchy beyond per-issue `reportedBy` / `assignedTo` checks.
 - **No password reset or email verification**: Account recovery is not implemented.
 - **No attachments, comments, or audit log**: Issues track core metadata and timestamps only.
-- **500-issue query cap without pagination**: `GET /api/issues` returns up to the 500 most recent matching issues.
+- **Default query limit**: The issues API returns up to 500 matching issues by default and supports explicit pagination.
 - **No login rate limiting**: Repeated failed login attempts are not throttled.
 - **Browser storage**: JWTs are stored in `sessionStorage` rather than `HttpOnly` cookies; production deployments should add HTTPS, rate limiting, and stronger session hardening.
+
+
+## Activity 3: Frontend Usability Improvements
+
+- Improved client-side issue form validation.
+- Added title and description character counters.
+- Improved API error handling.
+- Enhanced search and filtering usability.
+- Successfully verified the frontend production build.
+
+![Frontend Build](screenshots/frontend-build.png)
