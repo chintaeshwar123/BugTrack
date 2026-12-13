@@ -1,10 +1,60 @@
-# Code0 activity worksheet
-Use 3–5 actual activities. Keep requests focused; do not allow searches outside this project or access to .env. Review changes before approval. Suggested prompts (not completed activities):
+# CodeZero Activity Report – BugTrack
 
-1. Review backend/middleware/auth.js and routes/auth.js for JWT and password validation. Explain one improvement. Verify invalid login and anonymous API calls.
-2. Review backend/routes/issues.js and models/Issue.js for input validation and authorization. Suggest a focused fix. Verify invalid fields and reporter/assignee permissions.
-3. Review frontend/src/App.jsx issue form and filtering. Suggest one usability improvement. Verify create/edit/filter in browser.
-4. Review backend/tests/api.test.js and propose one additional database-independent test. Run npm test and record output.
-5. Review backend/configuration instructions in README.md for MongoDB connection troubleshooting without reading .env. Verify connection and persistence yourself.
+## Project Overview
 
-For each actual activity record: date, prompt, response summary, files changed, independent verification, observed result. Capture screenshots without secrets. Copy completed entries into README. Do not invent results.
+BugTrack is a full-stack IT issue and bug tracking system.
+
+- AI Tool: CodeZero
+- IDE: Visual Studio Code
+- AI Provider: OpenRouter
+- Date: 13 December 2026
+
+## Activity 1: Backend Authentication Security
+
+### Task
+Review and improve the existing backend authentication security.
+
+### Improvements Implemented
+- Added password hashing using a pre-save hook.
+- Added a comparePassword method.
+- Improved login and registration logic.
+- Enhanced authentication middleware.
+- Reviewed existing JWT secret validation.
+- Preserved existing authentication functionality.
+
+### Files Modified
+- backend/models/User.js
+- backend/routes/auth.js
+- backend/middleware/auth.js
+
+### Verification
+- Executed npm test.
+- Tests passed: 5
+- Tests failed: 0
+- MongoDB connected successfully.
+- Backend API started on port 5000.
+- Frontend dashboard loaded successfully.
+
+### Evidence
+
+![CodeZero Completed Task](screenshots/codezero-task.png)
+
+![Backend Test Results](screenshots/backend-tests.png)
+
+## GitHub Integration
+
+Authentication security improvements were committed and
+successfully pushed to the main branch.
+
+Commit: 02e69b4
+
+## Security Precautions
+
+- The .env file was not modified.
+- Changes were limited to the three authentication files.
+- Existing functionality was checked after implementation.
+
+## Verification Limitations
+
+A live login test against a user record with a missing
+password hash was not performed.

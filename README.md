@@ -99,11 +99,51 @@ Open `http://localhost:5173`. Register two accounts to test issue assignment, as
 
 ## Screenshots / Demonstration
 
-Pending: capture screenshots of your running dashboard, issue modal, and issue list in `screenshots/` after connecting your database.
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Registration Page
+![Registration Page](screenshots/register.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### All Issues
+![All Issues](screenshots/all%20issue%20page.png)
+
+### Create Issue
+![Create Issue](screenshots/create%20issue.png)
+
+### My Issues
+![My Issues](screenshots/my%20issue%20page.png)
+
+### CodeZero Completed Task
+![CodeZero Task](screenshots/codezero-task.png)
+
+### Backend Test Results
+![Backend Tests](screenshots/backend-tests.png)
 
 ## AI Development Experience
 
-No Code0 usage or external AI activity is claimed by this file; record any actual prompts, changed files, and verification outputs separately if required.
+CodeZero was used within Visual Studio Code to review and
+improve the backend authentication security of BugTrack.
+
+### Completed Activity
+- Backend authentication security review.
+- Password hashing and verification improvements.
+- Authentication middleware improvements.
+- Backend testing and application verification.
+
+### Results
+- 3 backend files improved.
+- 5 automated tests passed.
+- 0 test failures.
+- MongoDB connection verified.
+- Application dashboard verified.
+
+For detailed AI development activities and verification
+evidence, refer to [CODE0.md](CODE0.md).
+
 
 ## Known Limitations
 
