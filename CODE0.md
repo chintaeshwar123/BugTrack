@@ -58,3 +58,35 @@ Commit: 02e69b4
 
 A live login test against a user record with a missing
 password hash was not performed.
+## Activity 2: Issues API Security and Validation
+
+### Date
+13 December 2026
+
+### Task
+Review and improve the BugTrack Issues API using CodeZero.
+
+### Improvements Implemented
+- Enhanced issue input validation.
+- Improved search by title and description.
+- Added pagination and query parameter validation.
+- Improved status and priority normalization.
+- Strengthened reporter and assignee protection.
+
+### Files Modified
+- backend/models/Issue.js
+- backend/routes/issues.js
+
+### Verification Results
+- Backend tests passed: 5
+- Backend tests failed: 0
+- Application functionality manually checked.
+- 72 lines added and 5 lines removed.
+- Changes merged into main and pushed to GitHub.
+
+### Evidence
+![Issues API Tests](screenshots/issues-hardening-tests.png)
+
+### Verification Limitations
+Existing automated tests passed. Dedicated tests for all
+new API behaviors have not been independently confirmed.

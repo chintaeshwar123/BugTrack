@@ -123,10 +123,14 @@ Open `http://localhost:5173`. Register two accounts to test issue assignment, as
 ### Backend Test Results
 ![Backend Tests](screenshots/backend-tests.png)
 
-## AI Development Experience
+### Activity 2: Issues API Improvements
 
-CodeZero was used within Visual Studio Code to review and
-improve the backend authentication security of BugTrack.
+- Improved issue validation and API security.
+- Enhanced search, filtering and pagination.
+- Strengthened issue ownership protection.
+- Verified existing backend tests: 5 passed, 0 failed.
+
+![Issues API Tests](screenshots/issues-hardening-tests.png)
 
 ### Completed Activity
 - Backend authentication security review.
