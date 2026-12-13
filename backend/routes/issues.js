@@ -84,10 +84,16 @@ router.get(
     ]) {
       const value = req.query[key];
       if (value) {
-        if (typeof value !== 'string' || !allowed.includes(value)) {
+        if (typeof value !== 'string') {
           throw fail(400, 'Invalid filter');
         }
-        filter[key] = value;
+        const match = allowed.find(
+          (item) => item.toLowerCase() === value.trim().toLowerCase()
+        );
+        if (!match) {
+          throw fail(400, 'Invalid filter');
+        }
+        filter[key] = match;
       }
     }
 
@@ -110,14 +116,48 @@ router.get(
       }
       const cleanSearch = req.query.search.trim();
       if (cleanSearch) {
-        filter.title = {
+        const text = {
           $regex: escapeRegex(cleanSearch),
           $options: 'i'
         };
+        filter.$or = [{ title: text }, { description: text }];
       }
     }
 
-    const issues = await populateIssue(Issue.find(filter).sort({ createdAt: -1 })).limit(500);
+    if (Object.keys(filter).length > 1 && filter.$or) {
+      const { $or, ...rest } = filter;
+      Object.keys(filter).forEach((key) => delete filter[key]);
+      filter.$and = [{ ...rest }, { $or }];
+    }
+
+    const pageParam = req.query.page;
+    const limitParam = req.query.limit;
+    let page = 1;
+    let limit = 500;
+
+    if (pageParam !== undefined) {
+      page = Number(pageParam);
+      if (!Number.isInteger(page) || page < 1) {
+        throw fail(400, 'Invalid page');
+      }
+    }
+
+    if (limitParam !== undefined) {
+      limit = Number(limitParam);
+      if (!Number.isInteger(limit) || limit < 1) {
+        throw fail(400, 'Invalid limit');
+      }
+      limit = Math.min(limit, 500);
+    }
+
+    let query = populateIssue(Issue.find(filter).sort({ createdAt: -1 }));
+    if (pageParam !== undefined || limitParam !== undefined) {
+      query = query.skip((page - 1) * limit).limit(limit);
+    } else {
+      query = query.limit(500);
+    }
+
+    const issues = await query;
     res.json(issues);
   })
 );
@@ -169,7 +209,10 @@ router.put(
       throw fail(403, 'Only reporter or assignee may edit');
     }
 
-    const data = await validateIssueFields(req.body, {
+    const body = { ...(req.body || {}) };
+    delete body.reportedBy;
+
+    const data = await validateIssueFields(body, {
       isCreate: false,
       currentAssignedTo: issue.assignedTo ? String(issue.assignedTo) : null
     });
